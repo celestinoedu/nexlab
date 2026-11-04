@@ -1,3 +1,4 @@
+import { format, parseISO } from 'date-fns'
 import {
   valorEfetivoItem,
   valorFaturavelOrdem,
@@ -8,6 +9,16 @@ import {
 export function itensDoRelatorio(ordem: OrdemServicoComRelacoes, servicoId: string | null) {
   if (!servicoId) return ordem.itens
   return ordem.itens.filter((item) => item.servico.id === servicoId)
+}
+
+/**
+ * Data de entrega exibida no extrato: a entrega real; se a OS ainda não foi
+ * entregue, a data prevista marcada como "(prev.)"; sem nenhuma, "—".
+ */
+export function dataEntregaDoRelatorio(ordem: OrdemServicoComRelacoes) {
+  if (ordem.data_entrega) return format(parseISO(ordem.data_entrega), 'dd/MM/yyyy')
+  if (ordem.data_prevista) return `${format(parseISO(ordem.data_prevista), 'dd/MM/yyyy')} (prev.)`
+  return '—'
 }
 
 /**

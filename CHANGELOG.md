@@ -4,6 +4,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/), 
 
 ## [Não publicado]
 
+## [0.29.0] - 2026-11-04 — Relatórios por data de entrega
+
+### Adicionado
+- **Data de entrega no Relatório personalizado de OS** (tela e PDF): nova coluna "Entrega" ao lado de "Recebimento". Sem entrega registrada, mostra a data prevista marcada como "(prev.)".
+- **Fechamento por data de entrega** no Relatório por Cliente/Parceiro: no formato "Por período", o usuário escolhe se o período considera a data de recebimento (padrão, como antes) ou a data de entrega. Por entrega, OS ainda não entregues ficam de fora; o PDF indica qual data foi usada.
+
 ## [0.28.0] - 2026-10-18 — Despesas por mês, categoria e status
 
 ### Adicionado

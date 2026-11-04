@@ -8,7 +8,7 @@ import {
   type OrdemServicoComRelacoes,
 } from '@/types/domain'
 import type { EmpresaConfig } from '@/hooks/useEmpresaConfig'
-import { itensDoRelatorio, valorOrdemNoRelatorio } from '../relatorioPersonalizado'
+import { dataEntregaDoRelatorio, itensDoRelatorio, valorOrdemNoRelatorio } from '../relatorioPersonalizado'
 
 interface FiltrosRelatorioPersonalizado {
   periodo: string
@@ -41,12 +41,12 @@ const styles = StyleSheet.create({
   th: { fontSize: 7, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' },
   td: { fontSize: 8 },
   colOs: { width: '7%' },
-  colData: { width: '12%' },
-  colEntidade: { width: '19%' },
-  colPaciente: { width: '17%' },
-  colServicos: { width: '24%' },
-  colStatus: { width: '10%' },
-  colValor: { width: '11%', textAlign: 'right' },
+  colData: { width: '11%' },
+  colEntidade: { width: '17%' },
+  colPaciente: { width: '15%' },
+  colServicos: { width: '20%' },
+  colStatus: { width: '9%' },
+  colValor: { width: '10%', textAlign: 'right' },
   totalFinal: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'baseline', gap: 8, marginTop: 10 },
   totalFinalLabel: { fontSize: 9, color: '#64748b' },
   totalFinalValor: { fontSize: 12, fontWeight: 700, color: '#0a4f4d' },
@@ -126,6 +126,7 @@ export function RelatorioPersonalizadoPdfDocument({
           <View style={styles.tableHeader} fixed>
             <Text style={[styles.th, styles.colOs]}>OS / Reg.</Text>
             <Text style={[styles.th, styles.colData]}>Recebimento</Text>
+            <Text style={[styles.th, styles.colData]}>Entrega</Text>
             <Text style={[styles.th, styles.colEntidade]}>Cliente / Parceiro</Text>
             <Text style={[styles.th, styles.colPaciente]}>Final / Paciente</Text>
             <Text style={[styles.th, styles.colServicos]}>Serviços</Text>
@@ -136,6 +137,7 @@ export function RelatorioPersonalizadoPdfDocument({
             <View key={ordem.id} style={styles.tableRow} wrap={false}>
               <Text style={[styles.td, styles.colOs]}>#{referenciaOrdemExibicao(ordem).numero}</Text>
               <Text style={[styles.td, styles.colData]}>{format(parseISO(ordem.data_recebimento), 'dd/MM/yyyy')}</Text>
+              <Text style={[styles.td, styles.colData]}>{dataEntregaDoRelatorio(ordem)}</Text>
               <Text style={[styles.td, styles.colEntidade]}>{ordem.entidade.nome}</Text>
               <Text style={[styles.td, styles.colPaciente]}>
                 {[ordem.cliente_final, ordem.nome_paciente].filter(Boolean).join(' — ') || '—'}

@@ -25,6 +25,8 @@ import {
 
 type FormatoRelatorio = 'periodo' | 'os'
 type TipoPeriodo = 'personalizado' | 'mensal' | 'semestral' | 'anual'
+/** Qual data da OS define se ela pertence ao período do fechamento. */
+type BaseData = 'recebimento' | 'entrega'
 
 interface RelatorioParceiroDialogProps {
   open: boolean
@@ -123,6 +125,7 @@ export function RelatorioParceiroDialog({
   const [entidadeId, setEntidadeId] = React.useState<string | null>(entidadeFixa?.id ?? null)
   const [formato, setFormato] = React.useState<FormatoRelatorio>(formatoInicial)
   const [tipoPeriodo, setTipoPeriodo] = React.useState<TipoPeriodo>('mensal')
+  const [baseData, setBaseData] = React.useState<BaseData>('recebimento')
   const [dataInicio, setDataInicio] = React.useState(hoje)
   const [dataFim, setDataFim] = React.useState(hoje)
   const [mes, setMes] = React.useState(hoje.slice(0, 7))
@@ -192,10 +195,12 @@ export function RelatorioParceiroDialog({
 
     if (formato === 'periodo') {
       if (!intervalo) return
-      ordensFiltradas = ordensDaEntidade.filter(
-        (ordem) => ordem.data_recebimento >= intervalo.inicio && ordem.data_recebimento <= intervalo.fim,
-      )
-      filtroLabel = intervalo.label
+      // Por entrega, OS ainda não entregues (sem data de entrega) ficam de fora.
+      ordensFiltradas = ordensDaEntidade.filter((ordem) => {
+        const data = baseData === 'entrega' ? ordem.data_entrega : ordem.data_recebimento
+        return Boolean(data && data >= intervalo.inicio && data <= intervalo.fim)
+      })
+      filtroLabel = `${intervalo.label} · por data de ${baseData === 'entrega' ? 'entrega' : 'recebimento'}`
     } else {
       ordensFiltradas = ordensDaEntidade.filter((ordem) => ordensSelecionadas.includes(ordem.id))
       const referencias = ordensFiltradas.map((ordem) => `#${referenciaOrdemExibicao(ordem).numero}`)
@@ -288,6 +293,22 @@ export function RelatorioParceiroDialog({
                     <option value="semestral">Semestral</option>
                     <option value="anual">Anual</option>
                   </select>
+                </div>
+
+                <div className="flex flex-col gap-1.5 sm:col-span-2">
+                  <label htmlFor="base-data" className="text-xs font-medium text-slate-600">Fechar pela data de</label>
+                  <select
+                    id="base-data"
+                    value={baseData}
+                    onChange={(event) => setBaseData(event.target.value as BaseData)}
+                    className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                  >
+                    <option value="recebimento">Recebimento — OS que chegaram no período</option>
+                    <option value="entrega">Entrega — OS entregues no período</option>
+                  </select>
+                  {baseData === 'entrega' && (
+                    <p className="text-xs text-slate-500">OS ainda sem data de entrega não entram no relatório.</p>
+                  )}
                 </div>
 
                 {tipoPeriodo === 'personalizado' && (

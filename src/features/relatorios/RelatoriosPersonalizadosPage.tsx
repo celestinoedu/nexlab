@@ -15,7 +15,7 @@ import {
   referenciaOrdemExibicao,
   type OrdemServicoComRelacoes,
 } from '@/types/domain'
-import { itensDoRelatorio, valorOrdemNoRelatorio } from './relatorioPersonalizado'
+import { dataEntregaDoRelatorio, itensDoRelatorio, valorOrdemNoRelatorio } from './relatorioPersonalizado'
 
 const TODOS = 'todos'
 
@@ -228,6 +228,7 @@ export function RelatoriosPersonalizadosPage() {
               <tr>
                 <th className="px-4 py-3">Nº OS / Registro</th>
                 <th className="px-4 py-3">Recebimento</th>
+                <th className="px-4 py-3">Entrega</th>
                 <th className="px-4 py-3">Cliente / Parceiro</th>
                 <th className="px-4 py-3">Cliente final / Paciente</th>
                 <th className="px-4 py-3">Serviços</th>
@@ -240,6 +241,7 @@ export function RelatoriosPersonalizadosPage() {
                 <tr key={ordem.id} className="border-b border-slate-50 last:border-0">
                   <td className="px-4 py-3 text-slate-500">#{referenciaOrdemExibicao(ordem).numero}</td>
                   <td className="px-4 py-3 text-slate-500">{format(parseISO(ordem.data_recebimento), 'dd/MM/yyyy')}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-500">{dataEntregaDoRelatorio(ordem)}</td>
                   <td className="px-4 py-3 font-medium text-slate-800">{ordem.entidade.nome}</td>
                   <td className="px-4 py-3 text-slate-500">
                     {[ordem.cliente_final, ordem.nome_paciente].filter(Boolean).join(' — ') || '—'}
