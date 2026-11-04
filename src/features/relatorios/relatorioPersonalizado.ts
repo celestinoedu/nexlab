@@ -14,10 +14,11 @@ export function itensDoRelatorio(ordem: OrdemServicoComRelacoes, servicoId: stri
 /**
  * Data de entrega exibida no extrato: a entrega real; se a OS ainda não foi
  * entregue, a data prevista marcada como "(prev.)"; sem nenhuma, "—".
+ * No PDF, use `separador = '\n'`: a coluna é estreita e o react-pdf hifenizaria "(prev.)".
  */
-export function dataEntregaDoRelatorio(ordem: OrdemServicoComRelacoes) {
+export function dataEntregaDoRelatorio(ordem: OrdemServicoComRelacoes, separador = ' ') {
   if (ordem.data_entrega) return format(parseISO(ordem.data_entrega), 'dd/MM/yyyy')
-  if (ordem.data_prevista) return `${format(parseISO(ordem.data_prevista), 'dd/MM/yyyy')} (prev.)`
+  if (ordem.data_prevista) return `${format(parseISO(ordem.data_prevista), 'dd/MM/yyyy')}${separador}(prev.)`
   return '—'
 }
 

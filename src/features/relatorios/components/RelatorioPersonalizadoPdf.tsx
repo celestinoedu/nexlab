@@ -137,7 +137,7 @@ export function RelatorioPersonalizadoPdfDocument({
             <View key={ordem.id} style={styles.tableRow} wrap={false}>
               <Text style={[styles.td, styles.colOs]}>#{referenciaOrdemExibicao(ordem).numero}</Text>
               <Text style={[styles.td, styles.colData]}>{format(parseISO(ordem.data_recebimento), 'dd/MM/yyyy')}</Text>
-              <Text style={[styles.td, styles.colData]}>{dataEntregaDoRelatorio(ordem)}</Text>
+              <Text style={[styles.td, styles.colData]}>{dataEntregaDoRelatorio(ordem, '\n')}</Text>
               <Text style={[styles.td, styles.colEntidade]}>{ordem.entidade.nome}</Text>
               <Text style={[styles.td, styles.colPaciente]}>
                 {[ordem.cliente_final, ordem.nome_paciente].filter(Boolean).join(' — ') || '—'}
