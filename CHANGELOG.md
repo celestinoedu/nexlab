@@ -4,6 +4,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/), 
 
 ## [Não publicado]
 
+## [0.30.0] - 2026-11-28 — Relatório de Cliente/Parceiro com o valor de cada serviço
+
+### Alterado
+- **Relatório por Cliente/Parceiro e Relatório de Fechamento detalhados por serviço**: o PDF mostra uma linha por serviço da OS, com quantidade, valor unitário e valor (ou comissão, para parceiros). OS com mais de um serviço, desconto ou cancelada ganham a linha "Total da OS"; o desconto aparece em linha própria. Cada OS fica inteira na mesma página e o total geral não muda.
+- Nomes de pacientes e serviços no PDF quebram a linha entre palavras, sem hifenizar.
+
 ## [0.29.0] - 2026-11-04 — Relatórios por data de entrega
 
 ### Adicionado

@@ -231,6 +231,10 @@ Motivado por relatos de tela em branco após login no Safari/iOS em alguns apare
 - [x] Coluna "Entrega" no Relatório personalizado de OS (tela e PDF), com data prevista "(prev.)" como alternativa.
 - [x] Relatório por Cliente/Parceiro "Por período" com escolha entre data de recebimento (padrão) e data de entrega.
 
+## Relatório de Cliente/Parceiro por serviço ✅ concluída em 2026-11-28 (v0.30.0)
+
+- [x] PDF do Relatório por Cliente/Parceiro e do Relatório de Fechamento com uma linha por serviço (quantidade, valor unitário e valor), desconto e total por OS.
+
 ## Ideias para avaliar depois (fora do escopo atual, não implementar sem pedir)
 
 - App nativo em loja (Play Store/App Store) via Capacitor, caso o modelo de vendas mude e passe a depender de descoberta pela loja — custo recorrente de US$99/ano (Apple) + build iOS exige Mac/Xcode.
