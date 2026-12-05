@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { TotalInfo, REGRA_VALOR_OS, REGRA_MES_OS } from '@/components/shared/TotalInfo'
 import { cn } from '@/lib/utils'
 import { useEmpresaConfig } from '@/hooks/useEmpresaConfig'
+import { useMostrarValores, VALOR_OCULTO } from '@/hooks/useMostrarValores'
 import { useProfile } from '@/hooks/useProfile'
 import { useOrdensServico } from './hooks/useOrdensServico'
 import { KanbanBoard } from './components/KanbanBoard'
@@ -32,9 +33,6 @@ const STATUS_FILTROS: FiltroStatus[] = [
   'cancelado',
 ]
 
-const CHAVE_MOSTRAR_KPIS = 'nexlab-mostrar-kpis-os'
-const VALOR_OCULTO = '••••'
-
 export function OrdensServicoPage() {
   const { data: ordens, isLoading } = useOrdensServico()
   const { data: empresaConfig } = useEmpresaConfig()
@@ -46,21 +44,11 @@ export function OrdensServicoPage() {
   const [mesFiltro, setMesFiltro] = React.useState('todos')
   const [dialogAberto, setDialogAberto] = React.useState(false)
   const [ordemEditando, setOrdemEditando] = React.useState<OrdemServicoComRelacoes | null>(null)
-  // Preferência de mostrar/ocultar os valores dos KPIs — persiste entre sessões
-  // (útil no balcão do laboratório, com tela visível a qualquer um por perto).
-  const [mostrarValores, setMostrarValores] = React.useState(true)
-
-  React.useEffect(() => {
-    setMostrarValores(localStorage.getItem(CHAVE_MOSTRAR_KPIS) !== 'false')
-  }, [])
-
-  function alternarMostrarValores() {
-    setMostrarValores((prev) => {
-      const proximo = !prev
-      localStorage.setItem(CHAVE_MOSTRAR_KPIS, String(proximo))
-      return proximo
-    })
-  }
+  // Mostrar/ocultar os valores dos KPIs — preferência de cada usuário, salva
+  // no banco (padrão escondido), compartilhada com o Dashboard e com o
+  // checkbox de "Meu Perfil". Útil no balcão do laboratório, com tela visível
+  // a qualquer um por perto.
+  const { mostrar: mostrarValores, alternar: alternarMostrarValores } = useMostrarValores()
 
   const meses = React.useMemo(() => {
     const set = new Set<string>()
@@ -135,7 +123,9 @@ export function OrdensServicoPage() {
           <span className="text-xs font-medium text-slate-400">Resumo dos filtros</span>
           <button
             type="button"
-            onClick={alternarMostrarValores}
+            onClick={() => {
+              void alternarMostrarValores().catch(() => toast.error('Não foi possível salvar agora. Tente novamente.'))
+            }}
             className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
             title={mostrarValores ? 'Ocultar valores' : 'Mostrar valores'}
           >

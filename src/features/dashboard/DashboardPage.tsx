@@ -5,10 +5,13 @@ import {
   AlertTriangle,
   Boxes,
   Clock,
+  Eye,
+  EyeOff,
   Loader2,
   UserX,
   Wallet,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -16,6 +19,7 @@ import { useOrdensServico } from '@/features/ordens-servico/hooks/useOrdensServi
 import { useContasReceber } from '@/features/financeiro/hooks/useContasReceber'
 import { useDespesas } from '@/features/despesas/hooks/useDespesas'
 import { useEntidades } from '@/hooks/useEntidades'
+import { useMostrarValores, VALOR_OCULTO } from '@/hooks/useMostrarValores'
 import { useInsumos } from '@/features/estoque/hooks/useInsumos'
 import { totalDespesasPagasNoMes } from '@/features/despesas/regras'
 import { STATUS_OS_LABEL, valorTotalFaturavelOrdens, type OrdemServicoComRelacoes } from '@/types/domain'
@@ -41,6 +45,9 @@ export function DashboardPage() {
   const { data: despesas, isLoading: carregandoDespesas } = useDespesas()
   const { data: entidades, isLoading: carregandoEntidades } = useEntidades()
   const { data: insumos, isLoading: carregandoInsumos } = useInsumos()
+  // Mesma preferência da tela de OS: valores financeiros escondidos por
+  // padrão, compartilhada com o checkbox de "Meu Perfil".
+  const { mostrar: mostrarValores, alternar: alternarMostrarValores } = useMostrarValores()
 
   const carregando = carregandoOrdens || carregandoContas || carregandoDespesas || carregandoEntidades || carregandoInsumos
 
@@ -204,13 +211,26 @@ export function DashboardPage() {
           <CardContent className="flex flex-col gap-4 py-5">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-slate-500">Financeiro</p>
-              <Wallet size={18} className="text-slate-400" />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    void alternarMostrarValores().catch(() => toast.error('Não foi possível salvar agora. Tente novamente.'))
+                  }}
+                  className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+                  title={mostrarValores ? 'Ocultar valores' : 'Mostrar valores'}
+                >
+                  {mostrarValores ? <Eye size={15} /> : <EyeOff size={15} />}
+                  {mostrarValores ? 'Ocultar valores' : 'Mostrar valores'}
+                </button>
+                <Wallet size={18} className="text-slate-400" />
+              </div>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <ValorFinanceiro label="Receita bruta no mês" valor={dados.receitaBrutaMes} tom="success" info={`Total operacional das OS do mês corrente, incluindo não entregues, pagas e pendentes. Apesar do nome “bruta”, já desconta os descontos das OS. ${REGRA_VALOR_OS} ${REGRA_MES_OS}`} />
-              <ValorFinanceiro label="A receber" valor={dados.aReceber} tom="brand" info="Soma as contas em aberto de todos os meses, geradas pelas OS entregues. Exclui contas pagas e canceladas. Corresponde a Contas a Receber em Aberto, sem outros filtros." />
-              <ValorFinanceiro label="Recebido no mês" valor={dados.recebidoMes} tom="success" info="Soma as contas pagas pela data de pagamento no mês corrente, independentemente do mês da OS. Exclui abertas e canceladas. Usa os valores atuais, mesmo se houver fechamento gravado." />
-              <ValorFinanceiro label="Despesas pagas no mês" valor={dados.despesasMes} tom="danger" info="Soma as despesas pagas cuja data de pagamento pertence ao mês corrente (mesma regra do Fechamento Financeiro). Despesas pendentes não entram. Usa os valores atuais, mesmo se houver fechamento gravado." />
+              <ValorFinanceiro label="Receita bruta no mês" valor={dados.receitaBrutaMes} tom="success" mostrar={mostrarValores} info={`Total operacional das OS do mês corrente, incluindo não entregues, pagas e pendentes. Apesar do nome “bruta”, já desconta os descontos das OS. ${REGRA_VALOR_OS} ${REGRA_MES_OS}`} />
+              <ValorFinanceiro label="A receber" valor={dados.aReceber} tom="brand" mostrar={mostrarValores} info="Soma as contas em aberto de todos os meses, geradas pelas OS entregues. Exclui contas pagas e canceladas. Corresponde a Contas a Receber em Aberto, sem outros filtros." />
+              <ValorFinanceiro label="Recebido no mês" valor={dados.recebidoMes} tom="success" mostrar={mostrarValores} info="Soma as contas pagas pela data de pagamento no mês corrente, independentemente do mês da OS. Exclui abertas e canceladas. Usa os valores atuais, mesmo se houver fechamento gravado." />
+              <ValorFinanceiro label="Despesas pagas no mês" valor={dados.despesasMes} tom="danger" mostrar={mostrarValores} info="Soma as despesas pagas cuja data de pagamento pertence ao mês corrente (mesma regra do Fechamento Financeiro). Despesas pendentes não entram. Usa os valores atuais, mesmo se houver fechamento gravado." />
             </div>
           </CardContent>
         </Card>
@@ -285,14 +305,14 @@ function PrazoCard({
   )
 }
 
-function ValorFinanceiro({ label, valor, tom, info }: { label: string; valor: number; tom: 'brand' | 'success' | 'danger'; info: string }) {
+function ValorFinanceiro({ label, valor, tom, info, mostrar }: { label: string; valor: number; tom: 'brand' | 'success' | 'danger'; info: string; mostrar: boolean }) {
   const cor = tom === 'brand' ? 'text-brand-800' : tom === 'success' ? 'text-success-700' : 'text-danger-700'
   return (
     <div>
       <div className="flex items-center gap-1 text-xs font-medium uppercase text-slate-400">
         <span>{label}</span><TotalInfo titulo={label}>{info}</TotalInfo>
       </div>
-      <p className={`text-lg font-semibold ${cor}`}>{formatarMoeda(valor)}</p>
+      <p className={`text-lg font-semibold ${cor}`}>{mostrar ? formatarMoeda(valor) : VALOR_OCULTO}</p>
     </div>
   )
 }

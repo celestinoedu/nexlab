@@ -7,6 +7,8 @@ export interface Profile {
   id: string
   nome: string | null
   documento_fiscal: string | null
+  /** Mostra valores financeiros por padrão (migration 0031). Falso esconde os valores ao abrir o aplicativo. */
+  mostrar_valores: boolean
   role: RoleUsuario
   ativo: boolean
 }
