@@ -5,7 +5,7 @@
 ## Módulo Ordens de Serviço — OS (prioridade #1)
 
 ### KPIs no topo
-3 cards logo abaixo do cabeçalho (antes da busca): **Em Produção** (contagem de OS com esse status), **Entregue** (contagem) e **Total das OS filtradas** (soma operacional, exclui Canceladas). Os três usam exatamente o mesmo conjunto da lista após aplicar **período, busca e chip de status**. Para Parceiro, o valor é a comissão; para Cliente, o valor cheio. Botão com ícone de olho acima dos cards **oculta os valores** (mostra "••••" no lugar dos 3 números) — preferência salva no navegador (`localStorage`), útil quando a tela fica visível no balcão pra qualquer pessoa que passe.
+3 cards logo abaixo do cabeçalho (antes da busca): **Em Produção** (contagem de OS com esse status), **Entregue** (contagem) e **Total das OS filtradas** (soma operacional, exclui Canceladas). Os três usam exatamente o mesmo conjunto da lista após aplicar **período, busca e chip de status**. Para Parceiro, o valor é a comissão; para Cliente, o valor cheio. Botão com ícone de olho acima dos cards **oculta os valores** (mostra "••••" no lugar dos 3 números) — a preferência é de cada usuário, salva no banco, e começa escondida por padrão; a escolha pode ser mudada em Meu Perfil. Útil quando a tela fica visível no balcão pra qualquer pessoa que passe. O mesmo controle vale para o card Financeiro do Dashboard.
 
 ### Criar/editar uma OS
 Um único botão de destaque (**accent**, cor âmbar) "+ Nova OS", visível tanto na Lista quanto no Kanban, abre um **modal único** (mesmo componente `OrdemServicoFormDialog` para criar e editar), largo (`lg:max-w-5xl`) e dividido em **2 colunas no desktop** (empilha em 1 coluna no mobile, dados gerais primeiro):
