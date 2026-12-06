@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Download,
+  Eye,
   FileText,
   KeyRound,
   Loader2,
@@ -16,6 +17,7 @@ import {
 import { toast } from 'sonner'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useEmpresaConfig } from '@/hooks/useEmpresaConfig'
+import { useMostrarValores } from '@/hooks/useMostrarValores'
 import { useProfile } from '@/hooks/useProfile'
 import { cpfCnpjValido, formatarCpfCnpj, somenteDigitos } from '@/lib/documentoFiscal'
 import { Badge } from '@/components/ui/badge'
@@ -51,6 +53,7 @@ export function MeuPerfilPage() {
   const { data: faturas, isLoading: carregandoFaturas, isError: erroFaturas } = useFaturasAssinatura()
   const { data: mensalidade } = useMinhaAssinatura(Boolean(empresa && !empresa.is_demo))
   const { salvarPerfil } = useProfileMutations()
+  const { mostrar: mostrarValores, definir: definirMostrarValores, salvando: salvandoMostrarValores } = useMostrarValores()
   const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
   // Retorno do Mercado Pago (back_urls da Edge Function mercadopago-pagamento).
@@ -89,6 +92,15 @@ export function MeuPerfilPage() {
     try {
       await salvarPerfil.mutateAsync({ nome, documentoFiscal: somenteDigitos(documentoFiscal) })
       toast.success('Perfil atualizado com sucesso.')
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível salvar agora.')
+    }
+  }
+
+  async function salvarPreferenciaValores(proximo: boolean) {
+    try {
+      await definirMostrarValores(proximo)
+      toast.success('Preferência salva.')
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Não foi possível salvar agora.')
     }
@@ -202,6 +214,30 @@ export function MeuPerfilPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader className="border-b border-slate-100 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><Eye size={19} /></div>
+            <div><h2 className="font-semibold text-slate-900">Preferências de exibição</h2><p className="text-sm text-slate-500">Controle o que aparece ao abrir o aplicativo.</p></div>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-5">
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 rounded border-slate-300"
+              checked={mostrarValores}
+              disabled={salvandoMostrarValores || carregandoPerfil}
+              onChange={(event) => { void salvarPreferenciaValores(event.target.checked) }}
+            />
+            <span>
+              <span className="block text-sm font-medium text-slate-800">Mostrar valores financeiros por padrão</span>
+              <span className="mt-0.5 block text-sm text-slate-500">Desmarcado, os valores começam escondidos (••••) ao abrir o aplicativo. Use o botão de olho nas telas para revelar temporariamente.</span>
+            </span>
+          </label>
+        </CardContent>
+      </Card>
 
       <Card className="order-2">
         <CardHeader className="flex-row items-center justify-between gap-4 border-b border-slate-100 pb-4">

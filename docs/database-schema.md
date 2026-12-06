@@ -64,6 +64,7 @@ Perfil interno de cada usuário (não há cadastro público — administradores 
 | `empresa_id` | uuid FK → `empresas` | migration `0010` — imutável após criado (`trg_fn_lock_empresa_id`), define de qual cliente é o usuário |
 | `nome` | text | |
 | `documento_fiscal` | text | migration `0018` — CPF/CNPJ do titular (somente dígitos); obrigatório no frontend antes de acessar as áreas internas |
+| `mostrar_valores` | boolean | migration `0031` — mostra valores financeiros por padrão; falso esconde os valores ao abrir o aplicativo (botão de olho revela temporariamente); cada usuário edita o próprio valor via RPC `update_my_mostrar_valores` |
 | `role` | `role_usuario` | default `operador` |
 | `ativo` | boolean | usuário desativado perde acesso mesmo com login válido (ver RLS) |
 | `created_at` | timestamptz | |
@@ -269,7 +270,7 @@ Cenário desde a migration `0010`: **vários** laboratórios (tenants) no mesmo 
 - **Preços/comissões** (`tabela_precos`) e **configuração da empresa** (`empresas`): escrita só `admin` da própria empresa — evita que um operador altere um valor financeiro por engano, e que um admin edite a empresa de outro cliente. `empresas` não tem policy de insert/delete pra usuário comum — provisionar uma empresa nova é manual (ver `SETUP.md`).
 - **Fechamentos** (`fechamentos` e `fechamentos_financeiros`): leitura para todo usuário ativo da empresa, escrita (fechar mês / marcar pago) só `admin` da empresa.
 - **Contas a Receber** (`contas_receber`): leitura para ativo da empresa; qualquer usuário ativo pode marcar como pago/pendente, mas **só admin pode cancelar** (`with check` que só bloqueia especificamente `status = 'cancelado'` para não-admin) — a inserção normal acontece via trigger `security definer`, que ignora RLS mas ainda assim deriva `empresa_id` da OS de origem.
-- `profiles`: cada usuário vê o próprio registro; `admin` vê e administra os perfis **da mesma empresa**. A edição pessoal de nome usa a RPC limitada `update_my_profile_name`, sem permitir mudar `role`, `ativo` ou `empresa_id`. A RPC `complete_my_onboarding` salva o responsável e os dados da empresa numa única transação e exige administrador ativo do próprio tenant.
+- `profiles`: cada usuário vê o próprio registro; `admin` vê e administra os perfis **da mesma empresa**. A edição pessoal de nome usa a RPC limitada `update_my_profile_name`, e a preferência de mostrar valores usa a RPC limitada `update_my_mostrar_valores`, sem permitir mudar `role`, `ativo` ou `empresa_id`. A RPC `complete_my_onboarding` salva o responsável e os dados da empresa numa única transação e exige administrador ativo do próprio tenant.
 - **Storage `logos`**: leitura pública (não é dado sensível), escrita (`insert`/`update`/`delete`) só `admin`, restrita ao caminho `${empresaId}/...` da própria empresa (`storage.foldername(name)`).
 - Nenhuma policy libera acesso ao role `anon` a dado de negócio — só usuários autenticados chegam aos dados, e só aos da própria empresa.
 - `assinaturas`: cada usuário ativo lê só a linha da própria empresa; ninguém do app escreve nela — as alterações passam pelas funções `admin_*`, restritas a `platform_admins` (que não tem nenhuma permissão para `anon`/`authenticated`).

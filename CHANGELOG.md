@@ -4,6 +4,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/), 
 
 ## [Não publicado]
 
+## [0.31.0] - 2026-12-05 — Valores financeiros escondidos por padrão
+
+### Adicionado
+- **Valores financeiros escondidos por padrão**: ao abrir o aplicativo, os valores começam escondidos (••••) nas Ordens de Serviço e no card Financeiro do Dashboard. O botão de olho revela temporariamente, e a preferência de cada usuário ("Mostrar valores financeiros por padrão") fica em Meu Perfil, valendo em qualquer aparelho (migration `0031`).
+
+### Alterado
+- **Preferência de exibição sai do navegador e vai para o banco**: antes, a escolha do olho ficava só no `localStorage` daquele aparelho; agora fica no perfil do usuário (`profiles.mostrar_valores`, RPC `update_my_mostrar_valores`), com o botão de olho e a configuração em Meu Perfil usando o mesmo controle. Na demonstração, a preferência vale só para a sessão.
+
 ## [0.30.0] - 2026-11-28 — Relatório de Cliente/Parceiro com o valor de cada serviço
 
 ### Alterado
