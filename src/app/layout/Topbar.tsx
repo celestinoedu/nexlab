@@ -16,7 +16,7 @@ export function Topbar() {
   const { data: empresa } = useEmpresaConfig()
   const { data: profile } = useProfile()
   const { data: insumos } = useInsumos()
-  const { data: isPlatformAdmin } = useIsPlatformAdmin()
+  const { data: isPlatformAdmin, isError: erroPermissaoAdmin } = useIsPlatformAdmin()
   const iniciais = getIniciais(profile?.nome ?? user?.email)
   const [configAberta, setConfigAberta] = React.useState(false)
   const [menuAberto, setMenuAberto] = React.useState(false)
@@ -40,7 +40,7 @@ export function Topbar() {
   }, [menuAberto])
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur md:px-7">
+    <header className="relative z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur md:px-7">
       <div className="flex items-center gap-2 md:hidden">
         <Logo />
       </div>
@@ -140,7 +140,7 @@ export function Topbar() {
                   <span className="flex size-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><UserIcon size={16} /></span>
                   <span className="flex-1">Meu Perfil</span>
                 </Link>
-                {isPlatformAdmin && (
+                {isPlatformAdmin && !erroPermissaoAdmin && (
                   <Link to="/admin" onClick={() => setMenuAberto(false)} role="menuitem" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40">
                     <span className="flex size-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><ShieldCheck size={16} /></span>
                     <span className="flex-1">Painel administrativo</span>

@@ -53,8 +53,16 @@ function categorizar(item: AssinaturaAdmin, hoje: string): Categoria {
  */
 export function AdminPage() {
   const { user, signOut } = useAuth()
-  const { data: isAdmin, isLoading: verificando } = useIsPlatformAdmin()
-  const { data: itens, isLoading, isError, error } = useAdminAssinaturas(isAdmin === true)
+  const {
+    data: isAdmin,
+    isFetchedAfterMount: verificouAcesso,
+    isFetching: verificandoAcesso,
+    isPaused: verificacaoPausada,
+    isError: erroAcesso,
+    refetch: verificarAcesso,
+  } = useIsPlatformAdmin()
+  const falhaAcesso = erroAcesso || (!verificouAcesso && verificacaoPausada)
+  const { data: itens, isLoading, isError, error } = useAdminAssinaturas(verificouAcesso && isAdmin === true && !erroAcesso)
   const [filtro, setFiltro] = React.useState<Filtro>('todos')
   const [busca, setBusca] = React.useState('')
   const [editandoId, setEditandoId] = React.useState<string | null>(null)
@@ -78,10 +86,10 @@ export function AdminPage() {
     [itens, hoje],
   )
 
-  if (verificando) {
-    return <div className="app-min-screen flex items-center justify-center bg-mist"><Loader2 className="animate-spin text-brand-600" size={28} /></div>
+  if (!verificouAcesso && !falhaAcesso) {
+    return <div className="app-min-screen flex items-center justify-center bg-mist" role="status" aria-label="Verificando acesso"><Loader2 className="animate-spin text-brand-600" size={28} /></div>
   }
-  if (!isAdmin) {
+  if (falhaAcesso || !isAdmin) {
     // Mostra qual conta está logada: a sessão salva costuma ser a da
     // Demonstração, e um redirecionamento silencioso parecia "link quebrado".
     return (
@@ -89,13 +97,23 @@ export function AdminPage() {
         <Card className="flex w-full max-w-sm flex-col items-center gap-4 p-6 text-center">
           <span className="flex size-12 items-center justify-center rounded-xl bg-warning-100 text-warning-700"><ShieldAlert size={22} /></span>
           <div>
-            <h1 className="text-lg font-semibold text-slate-900">Painel restrito à Lotus</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Você está conectado como <span className="font-medium text-slate-700">{user?.email}</span>, que não tem acesso ao painel administrativo.
-            </p>
+            <h1 className="text-lg font-semibold text-slate-900">{falhaAcesso ? 'Não foi possível verificar o acesso' : 'Painel restrito à Lotus'}</h1>
+            {falhaAcesso ? (
+              <p className="mt-1 text-sm text-slate-500">Confira sua conexão e tente novamente.</p>
+            ) : (
+              <p className="mt-1 text-sm text-slate-500">
+                Você está conectado como <span className="font-medium text-slate-700">{user?.email}</span>, que não tem acesso ao painel administrativo.
+              </p>
+            )}
           </div>
           <div className="flex w-full flex-col gap-2">
-            <Button onClick={() => void signOut()}><LogOut />Sair e entrar com outra conta</Button>
+            {falhaAcesso ? (
+              <Button onClick={() => void verificarAcesso()} disabled={verificandoAcesso || verificacaoPausada}>
+                {verificandoAcesso ? 'Verificando…' : 'Tentar novamente'}
+              </Button>
+            ) : (
+              <Button onClick={() => void signOut()}><LogOut />Sair e entrar com outra conta</Button>
+            )}
             <Button asChild variant="secondary"><Link to="/">Voltar ao app</Link></Button>
           </div>
         </Card>
@@ -130,9 +148,9 @@ export function AdminPage() {
         </div>
         <div className="flex items-center gap-1">
           <Button asChild variant="ghost" size="sm">
-            <Link to="/"><ArrowLeft /><span className="hidden sm:inline">Voltar ao app</span></Link>
+            <Link to="/" aria-label="Voltar ao app"><ArrowLeft /><span className="hidden sm:inline">Voltar ao app</span></Link>
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => void signOut()}>
+          <Button variant="ghost" size="sm" aria-label="Sair" onClick={() => void signOut()}>
             <LogOut /><span className="hidden sm:inline">Sair</span>
           </Button>
         </div>
