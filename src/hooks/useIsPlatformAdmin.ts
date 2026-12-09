@@ -14,10 +14,10 @@ export function useIsPlatformAdmin() {
     queryKey: ['is_platform_admin', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase.rpc('is_platform_admin')
-      if (error) return false
+      if (error) throw new Error('Não foi possível confirmar o acesso ao painel.')
       return data === true
     },
     enabled: Boolean(user?.id),
-    staleTime: 30 * 60_000,
+    refetchOnMount: 'always',
   })
 }

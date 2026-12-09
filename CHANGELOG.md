@@ -4,6 +4,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/), 
 
 ## [Não publicado]
 
+### Corrigido
+- O menu da conta recebe toques no celular mesmo sobre o Dashboard. O painel administrativo confirma a permissão ao abrir e oferece nova tentativa quando a verificação falha.
+
 ## [0.31.0] - 2026-12-05 — Valores financeiros escondidos por padrão
 
 ### Adicionado
