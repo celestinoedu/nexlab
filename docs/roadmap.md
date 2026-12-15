@@ -2,6 +2,8 @@
 
 Atualizar este arquivo ao final de cada sessão de trabalho relevante, marcando o que foi concluído.
 
+**Integração com assistentes:** piloto MCP preparado para cadastrar e consultar OS e serviços. O próximo passo é validar a conexão com o Muse em ambiente de teste. [Operação do MCP](mcp.md)
+
 **Atualização 2026-12-08 — menu administrativo no celular:** corrigida a sobreposição do Dashboard sobre o menu da conta. O painel confirma a permissão ao abrir e distingue falha de conexão de acesso restrito.
 
 **Atualização 2026-12-05 — valores financeiros escondidos por padrão:** ao abrir o aplicativo, os valores começam escondidos (••••) nas Ordens de Serviço e no Dashboard. Cada usuário escolhe o padrão em Meu Perfil ("Mostrar valores financeiros por padrão"), salvo no banco (`profiles.mostrar_valores`, migration `0031`, RPC `update_my_mostrar_valores`). O botão de olho continua revelando temporariamente nas duas telas, e as duas usam o mesmo controle.

@@ -1,6 +1,6 @@
 # NexLab — Schema do banco de dados
 
-> Espelha `supabase/migrations/0001_init.sql` a `0030_rls_desempenho.sql`. Se o schema mudar, atualize a migration nova + este arquivo no mesmo commit — nunca deixe este documento desatualizado em relação às migrations reais.
+> Acompanha as migrations versionadas em `supabase/migrations/`.
 
 ## Multi-tenant
 
@@ -275,6 +275,10 @@ Cenário desde a migration `0010`: **vários** laboratórios (tenants) no mesmo 
 - Nenhuma policy libera acesso ao role `anon` a dado de negócio — só usuários autenticados chegam aos dados, e só aos da própria empresa.
 - `assinaturas`: cada usuário ativo lê só a linha da própria empresa; ninguém do app escreve nela — as alterações passam pelas funções `admin_*`, restritas a `platform_admins` (que não tem nenhuma permissão para `anon`/`authenticated`).
 - `instagram_publicacoes` é uma fila interna da marca, fora do escopo dos tenants: não tem policy para usuários do aplicativo e só é acessada pela `service_role` da automação.
+
+## Integração MCP
+
+O [MCP do NexLab](mcp.md) guarda os hashes das chaves no schema privado `nexlab_mcp_private`. Cada chave pertence a um usuário de um laboratório. A Edge Function chama a API interna, que verifica a chave e o perfil ativo a cada operação. O cadastro de uma OS grava o cabeçalho e todos os itens na mesma transação. A numeração e as cobranças usam as regras do banco.
 
 ## Convenções para novas migrations
 

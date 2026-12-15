@@ -4,6 +4,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/), 
 
 ## [Não publicado]
 
+### Adicionado
+- Piloto de integração via MCP para cadastrar e consultar Ordens de Serviço e serviços. As conexões são individuais, expiram e podem ser revogadas.
+
 ### Corrigido
 - O menu da conta recebe toques no celular mesmo sobre o Dashboard. O painel administrativo confirma a permissão ao abrir e oferece nova tentativa quando a verificação falha.
 
