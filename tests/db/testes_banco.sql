@@ -248,6 +248,76 @@ select teste.ok('Inativo: continua inativo após tentativa (verificado como supe
 select teste.ok('Admin A: não alterou o papel do admin B',
   (select role::text from profiles where id = 'b0000000-0000-4000-8000-00000000000a') = 'admin');
 
+-- ------------------------------------------------- conector MCP
+grant usage on schema teste to service_role;
+grant execute on function teste.ok(text, boolean, text), teste.erro(text) to service_role;
+select teste.ok('MCP: execução da API interna só para a Edge Function',
+  not has_function_privilege('anon', 'public.nexlab_mcp_executar(text,text,jsonb)', 'execute')
+  and not has_function_privilege('authenticated', 'public.nexlab_mcp_executar(text,text,jsonb)', 'execute')
+  and not has_schema_privilege('authenticated', 'nexlab_mcp_private', 'usage'));
+select set_config('request.jwt.claim.sub', '', false);
+set role service_role;
+select public.nexlab_mcp_emitir('a0000000-0000-4000-8000-00000000000a', 'Teste leitura')->>'chave' as mcp_leitura \gset
+select public.nexlab_mcp_emitir('a0000000-0000-4000-8000-00000000000b', 'Teste escrita', true)->>'chave' as mcp_escrita \gset
+select public.nexlab_mcp_emitir('a0000000-0000-4000-8000-00000000000a', 'Teste piloto completo', true, true) as mcp_piloto \gset
+select :'mcp_piloto'::jsonb->>'chave' as mcp_chave, :'mcp_piloto'::jsonb->>'id' as mcp_conexao \gset
+select teste.ok('MCP: token inválido não pode consultar ordens', public.nexlab_mcp_executar('inválido', 'visualizar_os') is null);
+select teste.ok('MCP: leitura isolada de catálogo e OS da outra empresa',
+  jsonb_array_length(public.nexlab_mcp_executar(:'mcp_leitura', 'visualizar_os',
+    '{"id":"0b000000-0000-4000-8000-000000000001"}')->'registros') = 0
+  and jsonb_array_length(public.nexlab_mcp_executar(:'mcp_leitura', 'visualizar_servicos',
+    '{"id":"5b000000-0000-4000-8000-000000000001"}')->'registros') = 0
+  and public.nexlab_mcp_executar(:'mcp_leitura', 'visualizar_servicos', '{"busca":"coroa a"}')->'registros'->0->>'nome' = 'Coroa A');
+select teste.ok('MCP: conexão de leitura não cria serviço',
+  teste.erro(format('select public.nexlab_mcp_executar(%L, %L)', :'mcp_leitura', 'cadastrar_servico')) like '%não permite%');
+select teste.ok('MCP: escrita exige confirmação',
+  teste.erro(format('select public.nexlab_mcp_executar(%L, %L)', :'mcp_chave', 'cadastrar_servico')) like '%Confira%');
+select '{"nome":"Implante exemplo","categoria":"Prótese","preco_padrao":90.50,"tempo_medio_dias":5,"ativo":true,"confirmar":true,"pedido_id":"ca000000-0000-4000-8000-000000000001"}' as mcp_servico_dados \gset
+select public.nexlab_mcp_executar(:'mcp_escrita', 'cadastrar_servico', :'mcp_servico_dados') as mcp_servico \gset
+select teste.ok('MCP: cadastro de serviço guarda os dados e reenvio retorna o mesmo registro',
+  public.nexlab_mcp_executar(:'mcp_escrita', 'cadastrar_servico', :'mcp_servico_dados') = :'mcp_servico'::jsonb
+  and exists (select 1 from servicos where id = (:'mcp_servico'::jsonb->>'id')::uuid
+              and preco_padrao = 90.50 and categoria = 'Prótese' and tempo_medio_dias = 5 and ativo));
+
+select jsonb_build_object('entidade_nome','Cliente A1','tipo_entidade','cliente',
+  'numero_os_cliente','REFERÊNCIA-MCP','cliente_final','Cliente fictício','nome_paciente','Paciente fictício',
+  'data_recebimento','2026-10-01','data_prevista','2026-10-09','data_entrega','2026-10-10',
+  'status','entregue','status_pagamento','pago','forma_pagamento','Pix','data_pagamento','2026-10-10',
+  'desconto',10,'observacoes','Observação de teste',
+  'itens',jsonb_build_array(
+    jsonb_build_object('servico_nome','Coroa A','quantidade',2,'cor','A2','arco','superior'),
+    jsonb_build_object('servico_id',(:'mcp_servico'::jsonb->>'id'),'quantidade',1,'valor_unitario',20)
+  ),
+  'confirmar',true,'pedido_id','ca000000-0000-4000-8000-000000000002'
+) as mcp_os_dados \gset
+select teste.ok('MCP: nome e observações exigem permissão própria',
+  teste.erro(format('select public.nexlab_mcp_executar(%L,%L,%L)', :'mcp_escrita', 'cadastrar_os', :'mcp_os_dados')) like '%identificação%');
+select teste.ok('MCP: serviço de outro laboratório aborta cabeçalho e itens',
+  teste.erro(format('select public.nexlab_mcp_executar(%L,%L,%L)', :'mcp_chave', 'cadastrar_os',
+    jsonb_set(:'mcp_os_dados'::jsonb, '{itens,1,servico_id}', '"5b000000-0000-4000-8000-000000000001"'))) like '%não foi encontrado%'
+  and not exists (select 1 from ordens_servico where numero_os_cliente = 'REFERÊNCIA-MCP'));
+select public.nexlab_mcp_executar(:'mcp_chave', 'cadastrar_os', :'mcp_os_dados') as mcp_os \gset
+select teste.ok('MCP: OS registra usuário, numeração, itens e conta paga pelo valor correto',
+  exists (select 1 from ordens_servico where id = (:'mcp_os'::jsonb->>'id')::uuid
+    and created_by = 'a0000000-0000-4000-8000-00000000000a' and status = 'entregue'
+    and nome_paciente = 'Paciente fictício' and data_pagamento = '2026-10-10' and desconto = 10)
+  and exists (select 1 from ordem_servico_itens where ordem_id = (:'mcp_os'::jsonb->>'id')::uuid
+    and cor = 'A2' and arco = 'superior' and quantidade = 2)
+  and exists (select 1 from contas_receber where ordem_id = (:'mcp_os'::jsonb->>'id')::uuid and status = 'pago' and valor = 210));
+select teste.ok('MCP: consulta por referência respeita a visibilidade dos dados pessoais',
+  public.nexlab_mcp_executar(:'mcp_leitura', 'visualizar_os', '{"numero_os_cliente":"REFERÊNCIA-MCP"}')
+    ->'registros'->0->>'nome_paciente' is null
+  and public.nexlab_mcp_executar(:'mcp_chave', 'visualizar_os', '{"numero_os_cliente":"REFERÊNCIA-MCP"}')
+    ->'registros'->0->>'nome_paciente' = 'Paciente fictício');
+select teste.ok('MCP: reenvio de OS não duplica e identificador não aceita conteúdo novo',
+  public.nexlab_mcp_executar(:'mcp_chave', 'cadastrar_os', :'mcp_os_dados') = :'mcp_os'::jsonb
+  and teste.erro(format('select public.nexlab_mcp_executar(%L,%L,%L)', :'mcp_chave', 'cadastrar_os',
+    :'mcp_os_dados'::jsonb || '{"desconto":5}')) like '%já foi usado%');
+select public.nexlab_mcp_revogar(:'mcp_conexao');
+select teste.ok('MCP: revogação bloqueia a chave imediatamente',
+  public.nexlab_mcp_executar(:'mcp_chave', 'autorizar') is null);
+reset role;
+
 -- ------------------------------------------------- inadimplência (0027)
 insert into assinaturas (empresa_id, valor_mensal, proximo_vencimento, dia_vencimento, dias_tolerancia)
 values ('aaaaaaaa-0000-4000-8000-000000000000', 100, current_date - 30, 1, 5);
@@ -257,6 +327,10 @@ select teste.ok('Bloqueio: laboratório inadimplente perde acesso às OS',
   (select count(*) from ordens_servico) = 0 and not is_active_user());
 select teste.ok('Bloqueio: laboratório inadimplente ainda vê a própria assinatura (para pagar)',
   (select count(*) from assinaturas) = 1);
+reset role;
+set role service_role;
+select teste.ok('MCP: conexão perde acesso quando o laboratório é bloqueado',
+  public.nexlab_mcp_executar(:'mcp_leitura', 'autorizar') is null);
 reset role;
 
 \echo
